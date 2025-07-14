@@ -12,13 +12,13 @@ This SwiftUI Navigation Sample is a comprehensive demonstration of modern iOS ap
 
 This project uniquely demonstrates how two architectural patterns work together to create a robust, scalable foundation:
 
-### Navigation Architecture 
+### [Navigation Architecture](https://github.com/Ericliu001/SwiftUI-Navigation-Sample/wiki/Navigation) 
 - **Type-safe, centralized routing** using enum-based destinations
 - **TabView with independent NavigationStacks** for complex navigation flows
 - **Protocol-based routing** that enables feature isolation and testing
 - **Programmatic navigation control** through a centralized Router
 
-### Scope Architecture
+### [Scope Architecture](https://github.com/Ericliu001/SwiftUI-Navigation-Sample/wiki/Scope-Architecture-Design)
 - **Hierarchical dependency injection** organized as a tree structure
 - **Feature-based modularity** with clear domain boundaries
 - **Protocol-driven parent-child relationships** for flexible dependency management
