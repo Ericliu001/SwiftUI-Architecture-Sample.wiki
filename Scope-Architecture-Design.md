@@ -18,6 +18,7 @@ Scopes are organized in a tree hierarchy where:
 RootScope
 ├── ContactScope
 ├── ChatScope
+│   └── ChatListItemScope
 └── SettingsScope
 ```
 
@@ -27,11 +28,11 @@ RootScope
 
 ### Individual Scopes
 
-Each scope in the tree serves as a dependency container for a specific domain or feature. Let's examine the ContactScope as a comprehensive example that demonstrates all the key parts of a scope:
+Each scope in the tree serves as a dependency container for a specific domain or feature. Let's examine the ChatScope as a comprehensive example that demonstrates all the key parts of a scope:
 
-**ContactScope** (`ASwiftUIApp/Features/Contact/ContactScope.swift:1`):
+**ChatScope**:
 ```swift
-final class ContactScope {
+final class ChatScope {
     // 1. Parent Reference - Connection to parent scope
     private let parent: Parent
     
@@ -40,27 +41,26 @@ final class ContactScope {
     }
     
     // 2. Dependencies from Parent - Accessing parent-provided resources
-    var dataModel: DataModel { parent.dataModel }
-    var contactRouter: ContactRouter { parent.contactRouter }
+    lazy var router: ChatRouter = parent.chatRouter
     
-    // 3. Local Dependencies - Scope-specific resources (if any)
-    // (ContactScope doesn't have local dependencies in this example)
+    // 3. Local Dependencies - Scope-specific resources
+    lazy var messages: [Message] = Message.sampleData
     
-    // 4. View Factory Methods - Creating views with proper dependency injection
-    func contactListView() -> some View {
-        ContactListView(scope: self)
+    // 4. Child Scopes - Managing child feature domains
+    lazy var chatListItemScope: ChatListItemScope = .init()
+    
+    // 5. View Factory Methods - Creating views with proper dependency injection
+    func chatFeatureRootview() -> some View {
+        ChatFeatureRootView(scope: self)
     }
     
-    func contactInfoView(contact: Contact) -> some View {
-        ContactInfoView(scope: self, contact: contact)
+    func chatListView() -> some View {
+        ChatListView(scope: self)
     }
     
-    func editContactView(contact: Contact) -> some View {
-        EditContactView(scope: self, contact: contact)
+    func conversationView(contact: Contact) -> some View {
+        ConversationView(scope: self, contact: contact)
     }
-    
-    // 5. Child Scopes - None in this example
-    // (ContactScope doesn't manage child scopes)
 }
 ```
 
@@ -72,35 +72,9 @@ final class ContactScope {
 
 3. **Local Dependencies**: Scope-specific state and resources that belong to this particular feature domain
 
-4. **View Factory Methods**: Functions that create views with the scope properly injected, ensuring consistent dependency provision
+4. **Child Scopes**: References to child scopes that this scope manages, demonstrating the hierarchical nature of the scope tree
 
-5. **Child Scopes**: References to child scopes that this scope manages (when applicable)
-
-**ChatScope Example** (`ASwiftUIApp/Features/Chat/ChatScope.swift:1`) - showing local dependencies:
-```swift
-final class ChatScope {
-    private let parent: Parent
-    
-    // Local dependency - chat-specific state
-    lazy var messages: [Message] = []
-    
-    init(parent: Parent) {
-        self.parent = parent
-    }
-    
-    // Dependencies from parent
-    var chatRouter: ChatRouter { parent.chatRouter }
-    
-    // View factory methods
-    func conversationView(contact: Contact) -> some View {
-        ConversationView(scope: self, contact: contact)
-    }
-    
-    func chatListView() -> some View {
-        ChatListView(scope: self)
-    }
-}
-```
+5. **View Factory Methods**: Functions that create views with the scope properly injected, ensuring consistent dependency provision
 
 **RootScope Example** (`ASwiftUIApp/Features/Root/RootScope.swift:1`) - showing child scopes:
 ```swift
