@@ -27,45 +27,92 @@ RootScope
 
 ### Individual Scopes
 
-Each scope in the tree serves as a dependency container for a specific domain or feature:
-
-**RootScope** (`ASwiftUIApp/Features/Root/RootScope.swift:1`):
-```swift
-final class RootScope: ContactScope.Parent, ChatScope.Parent, SettingsScope.Parent {
-    lazy var rootRouter = Router()
-    lazy var dataModel = DataModel()
-    
-    lazy var contactScope: ContactScope = .init(parent: self)
-    lazy var chatScope: ChatScope = .init(parent: self)
-    lazy var settingsScope: SettingsScope = .init(parent: self)
-}
-```
+Each scope in the tree serves as a dependency container for a specific domain or feature. Let's examine the ContactScope as a comprehensive example that demonstrates all the key parts of a scope:
 
 **ContactScope** (`ASwiftUIApp/Features/Contact/ContactScope.swift:1`):
 ```swift
 final class ContactScope {
+    // 1. Parent Reference - Connection to parent scope
     private let parent: Parent
     
     init(parent: Parent) {
         self.parent = parent
     }
     
+    // 2. Dependencies from Parent - Accessing parent-provided resources
     var dataModel: DataModel { parent.dataModel }
     var contactRouter: ContactRouter { parent.contactRouter }
+    
+    // 3. Local Dependencies - Scope-specific resources (if any)
+    // (ContactScope doesn't have local dependencies in this example)
+    
+    // 4. View Factory Methods - Creating views with proper dependency injection
+    func contactListView() -> some View {
+        ContactListView(scope: self)
+    }
+    
+    func contactInfoView(contact: Contact) -> some View {
+        ContactInfoView(scope: self, contact: contact)
+    }
+    
+    func editContactView(contact: Contact) -> some View {
+        EditContactView(scope: self, contact: contact)
+    }
+    
+    // 5. Child Scopes - None in this example
+    // (ContactScope doesn't manage child scopes)
 }
 ```
 
-**ChatScope** (`ASwiftUIApp/Features/Chat/ChatScope.swift:1`):
+**Scope Anatomy Explained:**
+
+1. **Parent Reference**: Every scope (except the root) maintains a reference to its parent scope through a protocol-defined interface
+
+2. **Dependencies from Parent**: Properties that forward access to parent-provided dependencies, creating a clean dependency chain down the scope tree
+
+3. **Local Dependencies**: Scope-specific state and resources that belong to this particular feature domain
+
+4. **View Factory Methods**: Functions that create views with the scope properly injected, ensuring consistent dependency provision
+
+5. **Child Scopes**: References to child scopes that this scope manages (when applicable)
+
+**ChatScope Example** (`ASwiftUIApp/Features/Chat/ChatScope.swift:1`) - showing local dependencies:
 ```swift
 final class ChatScope {
     private let parent: Parent
+    
+    // Local dependency - chat-specific state
     lazy var messages: [Message] = []
     
     init(parent: Parent) {
         self.parent = parent
     }
     
+    // Dependencies from parent
     var chatRouter: ChatRouter { parent.chatRouter }
+    
+    // View factory methods
+    func conversationView(contact: Contact) -> some View {
+        ConversationView(scope: self, contact: contact)
+    }
+    
+    func chatListView() -> some View {
+        ChatListView(scope: self)
+    }
+}
+```
+
+**RootScope Example** (`ASwiftUIApp/Features/Root/RootScope.swift:1`) - showing child scopes:
+```swift
+final class RootScope: ContactScope.Parent, ChatScope.Parent, SettingsScope.Parent {
+    // Local dependencies - root-level resources
+    lazy var rootRouter = Router()
+    lazy var dataModel = DataModel()
+    
+    // Child scopes - managed feature domains
+    lazy var contactScope: ContactScope = .init(parent: self)
+    lazy var chatScope: ChatScope = .init(parent: self)
+    lazy var settingsScope: SettingsScope = .init(parent: self)
 }
 ```
 
