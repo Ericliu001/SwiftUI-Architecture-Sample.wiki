@@ -2,7 +2,7 @@
 
 ## Overview
 
-This SwiftUI application implements a **Scope-based Dependency Injection** architecture that organizes application dependencies into a hierarchical tree structure. Scopes serve as dependency containers that manage feature-specific resources and provide a clean separation of concerns across different parts of the application.
+This architecture organizes application dependencies into a hierarchical tree structure. Scopes serve as dependency containers that manage feature-specific resources and provide a clean separation of concerns across different parts of the application.
 
 The scope tree structure is conceptually similar to SwiftUI's view tree hierarchy, but operates independently. While the view tree represents the UI structure, the scope tree represents the dependency injection structure, allowing for flexible dependency management that doesn't need to mirror the UI layout.
 
